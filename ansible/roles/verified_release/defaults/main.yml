@@ -1,0 +1,27 @@
+---
+# Name of the service; also the binary and systemd unit name.
+verified_release_name: ""
+verified_release_version: ""
+
+# Download URL of the release archive. May reference verified_release_version.
+verified_release_url: ""
+# sha256 of the archive, copied from the project's published checksums.
+# Required: the role refuses to install without it.
+verified_release_sha256: ""
+# Path of the binary inside the archive.
+verified_release_binary_in_archive: "{{ verified_release_name }}"
+
+verified_release_install_dir: /usr/local/bin
+verified_release_cache_dir: /var/cache/verified-release
+# Keep the previous binary as <name>.prev so rollback.yml can restore it.
+verified_release_keep_previous: true
+
+verified_release_user: "{{ verified_release_name }}"
+verified_release_create_user: true
+verified_release_args: ""
+verified_release_environment: {}
+
+# HTTP endpoint that answers 200 once the service is ready. Empty skips the check.
+verified_release_health_url: ""
+verified_release_health_retries: 30
+verified_release_health_delay: 5

@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: verified_release
+  namespace: lumaris
+  author: Lumaris
+  description: Install a release binary only after its sha256 matches, keep the previous one for rollback.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - bookworm
+dependencies: []
