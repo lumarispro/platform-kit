@@ -1,0 +1,8 @@
+proxmox_endpoint  = "https://pve.example.com:8006/"
+proxmox_api_token = "terraform@pve!platform-kit=00000000-0000-0000-0000-000000000000"
+node_name         = "pve1"
+load_balancer     = "10.10.0.5"
+admin_sources     = ["203.0.113.10"]
+ssh_public_keys = [
+  "ssh-ed25519 AAAA... admin@example.com",
+]
