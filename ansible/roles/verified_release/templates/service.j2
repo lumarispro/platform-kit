@@ -1,0 +1,23 @@
+# {{ ansible_managed }}
+[Unit]
+Description={{ verified_release_name }} {{ verified_release_version }}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={{ verified_release_user }}
+ExecStart={{ verified_release_install_dir }}/{{ verified_release_name }}{% if verified_release_args %} {{ verified_release_args }}{% endif %}
+
+{% for key, value in verified_release_environment.items() %}
+Environment="{{ key }}={{ value }}"
+{% endfor %}
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory={{ verified_release_name }}
+
+[Install]
+WantedBy=multi-user.target

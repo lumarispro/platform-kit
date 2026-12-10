@@ -1,0 +1,9 @@
+---
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
+- name: Restart release service
+  ansible.builtin.systemd_service:
+    name: "{{ verified_release_name }}"
+    state: restarted
