@@ -1,0 +1,42 @@
+---
+# Put the previous binary back, one host at a time.
+#
+#   ansible-playbook -i inventory.ini playbooks/rollback.yml --limit web-b
+- name: Roll back to the previous release
+  hosts: "{{ rollout_group | default('app') }}"
+  serial: 1
+  max_fail_percentage: 0
+  become: true
+
+  tasks:
+    - name: Look for the previous binary
+      ansible.builtin.stat:
+        path: "{{ verified_release_install_dir | default('/usr/local/bin') }}/{{ verified_release_name }}.prev"
+      register: rollback_prev
+
+    - name: Stop if there is nothing to roll back to
+      ansible.builtin.assert:
+        that: rollback_prev.stat.exists
+        fail_msg: "No {{ verified_release_name }}.prev on this host."
+
+    - name: Restore the previous binary
+      ansible.builtin.copy:
+        src: "{{ rollback_prev.stat.path }}"
+        dest: "{{ verified_release_install_dir | default('/usr/local/bin') }}/{{ verified_release_name }}"
+        remote_src: true
+        mode: "0755"
+
+    - name: Restart service
+      ansible.builtin.systemd_service:
+        name: "{{ verified_release_name }}"
+        state: restarted
+
+    - name: Wait until the service reports healthy
+      ansible.builtin.uri:
+        url: "{{ verified_release_health_url }}"
+        status_code: 200
+      register: rollback_health
+      until: rollback_health.status == 200
+      retries: 30
+      delay: 5
+      when: verified_release_health_url | default('') | length > 0
