@@ -1,0 +1,15 @@
+---
+# Example: Prometheus node_exporter, installed from its GitHub release.
+# Copy to app.yml and take verified_release_sha256 from the release's sha256sums.txt
+# for the exact file you download.
+verified_release_name: node_exporter
+verified_release_version: "1.8.2"
+verified_release_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ verified_release_version }}/node_exporter-{{ verified_release_version }}.linux-amd64.tar.gz"
+verified_release_sha256: "<sha256 of node_exporter-1.8.2.linux-amd64.tar.gz>"
+verified_release_binary_in_archive: "node_exporter-{{ verified_release_version }}.linux-amd64/node_exporter"
+verified_release_args: "--web.listen-address=:9100"
+verified_release_health_url: "http://{{ ansible_host }}:9100/metrics"
+
+# Drain each host in haproxy while it is upgraded (optional).
+haproxy_backend: node_exporter
+haproxy_socket: /run/haproxy/admin.sock

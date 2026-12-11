@@ -1,0 +1,45 @@
+---
+# Staged rollout: one host at a time. Each host is drained from haproxy,
+# upgraded, checked, and put back before the next host is touched.
+# A failed health check stops the run with the remaining hosts untouched.
+#
+#   ansible-playbook -i inventory.ini playbooks/rollout.yml -e verified_release_version=1.4.2
+- name: Roll out a release
+  hosts: "{{ rollout_group | default('app') }}"
+  serial: 1
+  max_fail_percentage: 0
+  become: true
+
+  pre_tasks:
+    - name: Drain host in haproxy
+      ansible.builtin.shell: >-
+        set -o pipefail &&
+        echo "set server {{ haproxy_backend }}/{{ haproxy_server_name | default(inventory_hostname) }} state drain"
+        | socat stdio {{ haproxy_socket }}
+      args:
+        executable: /bin/bash
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['lb'] | default([]) }}"
+      changed_when: true
+      when: haproxy_backend is defined
+
+    - name: Let open requests finish
+      ansible.builtin.pause:
+        seconds: "{{ drain_seconds | default(10) }}"
+      when: haproxy_backend is defined
+
+  roles:
+    - verified_release
+
+  post_tasks:
+    - name: Return host to haproxy
+      ansible.builtin.shell: >-
+        set -o pipefail &&
+        echo "set server {{ haproxy_backend }}/{{ haproxy_server_name | default(inventory_hostname) }} state ready"
+        | socat stdio {{ haproxy_socket }}
+      args:
+        executable: /bin/bash
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['lb'] | default([]) }}"
+      changed_when: true
+      when: haproxy_backend is defined
